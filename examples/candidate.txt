@@ -1,0 +1,3 @@
+counter_next c i64 i32
+counter_reset c - void
+counter_peek c - i64
