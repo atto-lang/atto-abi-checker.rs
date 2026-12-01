@@ -25,3 +25,7 @@ Run the Rust tests with `cargo test --locked`.
 ## Future work
 
 The current implementation compares submitted declarations. Object-file extraction, binary layout checking and compiler integration are future work.
+
+## Input limits
+
+File inputs must be regular files and are limited to 1 MiB per file.
