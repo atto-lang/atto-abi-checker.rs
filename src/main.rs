@@ -1,4 +1,5 @@
-use std::{collections::BTreeMap, env, fs, process::ExitCode};
+mod input;
+use std::{collections::BTreeMap, env, process::ExitCode};
 
 type Abi<'a> = BTreeMap<&'a str, [&'a str; 3]>;
 
@@ -45,7 +46,11 @@ fn run() -> Result<bool, String> {
         return Err("usage: atto-abi-checker BASELINE CANDIDATE".into());
     };
     let read = |path: &std::ffi::OsString| {
-        fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.to_string_lossy()))
+        input::text(
+            input::open_file(path).map_err(|e| e.to_string())?,
+            1024 * 1024,
+        )
+        .map_err(|e| format!("{}: {e}", path.to_string_lossy()))
     };
     let before = read(old)?;
     let after = read(new)?;
