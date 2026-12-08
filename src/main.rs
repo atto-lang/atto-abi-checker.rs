@@ -97,3 +97,56 @@ mod tests {
         assert!(parse("a c - void\na c - void").is_err());
     }
 }
+
+#[cfg(test)]
+mod exhaustive_manifest_regressions {
+    use super::*;
+
+    #[test]
+    fn literal_abi_compatibility_matches_set_inclusion() {
+        let names = ["a", "b", "c"];
+        let mut signatures = vec![None];
+        for convention in ["c", "system"] {
+            for params in ["-", "i64"] {
+                for result in ["void", "i32"] {
+                    signatures.push(Some([convention, params, result]));
+                }
+            }
+        }
+        let manifests: Vec<Abi<'_>> = (0..729)
+            .map(|mut code| {
+                let mut map = BTreeMap::new();
+                for name in names {
+                    if let Some(sig) = signatures[code % 9] {
+                        map.insert(name, sig);
+                    }
+                    code /= 9;
+                }
+                map
+            })
+            .collect();
+        for old in &manifests {
+            let old_facts: std::collections::BTreeSet<_> =
+                old.iter().map(|(&name, &sig)| (name, sig)).collect();
+            for new in &manifests {
+                let new_facts: std::collections::BTreeSet<_> =
+                    new.iter().map(|(&name, &sig)| (name, sig)).collect();
+                assert_eq!(
+                    incompatible(old.clone(), new.clone()).is_empty(),
+                    old_facts.is_subset(&new_facts)
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn rejects_each_signature_change_independently() {
+        let old = parse("a c i64 i32").unwrap();
+        for changed in ["a system i64 i32", "a c - i32", "a c i64 void", ""] {
+            assert_eq!(incompatible(old.clone(), parse(changed).unwrap()).len(), 1);
+        }
+        assert!(incompatible(old, parse("a c i64 i32\nb c - void").unwrap()).is_empty());
+        assert!(parse("a c i64").is_err());
+        assert!(parse("a c i64 i32 extra").is_err());
+    }
+}
