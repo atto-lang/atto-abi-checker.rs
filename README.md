@@ -22,6 +22,25 @@ The example exits 1 for an incompatibility. Compatible inputs exit 0 and malform
 
 Run the Rust tests with `cargo test --locked`.
 
+## Synchronous actor upgrades
+
+```sh
+cargo run --locked -- actor baseline.bin candidate.bin
+```
+
+Each input is exactly one 152-byte native-endian `atto_actor_manifest_v1` as
+defined by the Atto C17 actor ABI. Use files produced on the same architecture.
+A 56-byte image without the complete manifest is insufficient. This mode
+assumes all ten v1 extensions are available. It checks both manifests, rejects
+capability escalation and protocol changes, and identifies changes requiring
+migration. To test reverse compatibility swap the inputs. A migration decision
+never authorizes direct installation.
+
+Exit 0 means the static checks passed. Exit 1 denies the upgrade (including
+migration required or hotload disabled). Exit 2 indicates malformed input,
+an unsupported manifest format or an I/O error. The checker does not verify
+executable provenance, execute migrations or grant runtime authority.
+
 ## Future work
 
 The current implementation compares submitted declarations. Object-file extraction, binary layout checking and compiler integration are future work.
