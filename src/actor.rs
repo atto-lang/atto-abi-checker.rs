@@ -32,7 +32,9 @@ struct Manifest {
 
 impl Manifest {
     fn decode(bytes: &[u8]) -> Result<Self, &'static str> {
-        let b: &[u8; SIZE] = bytes.try_into().map_err(|_| "expected a 152-byte manifest")?;
+        let b: &[u8; SIZE] = bytes
+            .try_into()
+            .map_err(|_| "expected a 152-byte manifest")?;
         // Decode explicitly. No alignment assumptions or native struct casts.
         let u32_at = |i: usize| u32::from_ne_bytes(b[i..i + 4].try_into().unwrap());
         let u64_at = |i: usize| u64::from_ne_bytes(b[i..i + 8].try_into().unwrap());
@@ -105,7 +107,11 @@ fn compare(a: &Manifest, b: &Manifest) -> Result<(), &'static str> {
     if a.data != b.data || a.control != b.control || a.reply != b.reply {
         return Err("INCOMPATIBLE: DATA, CONTROL or reply");
     }
-    if a.layout != b.layout || a.schema != b.schema || a.count != b.count || a.snapshot != b.snapshot {
+    if a.layout != b.layout
+        || a.schema != b.schema
+        || a.count != b.count
+        || a.snapshot != b.snapshot
+    {
         return Err(if a.extensions & MIGRATION == 0 {
             "INCOMPATIBLE: state changed without migration support"
         } else {
@@ -164,7 +170,9 @@ mod tests {
         assert!(compare(&b, &a).unwrap_err().starts_with("ESCALATION"));
         bytes[48..56].copy_from_slice(&2u64.to_ne_bytes());
         let c = Manifest::decode(&bytes).unwrap();
-        assert!(compare(&a, &c).unwrap_err().starts_with("MIGRATION_REQUIRED"));
+        assert!(compare(&a, &c)
+            .unwrap_err()
+            .starts_with("MIGRATION_REQUIRED"));
         bytes[128..136].copy_from_slice(&2u64.to_ne_bytes());
         let d = Manifest::decode(&bytes).unwrap();
         assert!(compare(&a, &d).unwrap_err().starts_with("INCOMPATIBLE"));
