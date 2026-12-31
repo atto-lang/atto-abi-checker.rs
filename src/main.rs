@@ -1,3 +1,4 @@
+mod actor;
 mod input;
 use std::{collections::BTreeMap, env, process::ExitCode};
 
@@ -42,8 +43,13 @@ fn incompatible(old: Abi<'_>, new: Abi<'_>) -> Vec<String> {
 
 fn run() -> Result<bool, String> {
     let args: Vec<_> = env::args_os().skip(1).collect();
+    if let [mode, old, new] = args.as_slice() {
+        if mode == "actor" {
+            return actor::run(old, new);
+        }
+    }
     let [old, new] = args.as_slice() else {
-        return Err("usage: atto-abi-checker BASELINE CANDIDATE".into());
+        return Err("usage: atto-abi-checker [actor] BASELINE CANDIDATE".into());
     };
     let read = |path: &std::ffi::OsString| {
         input::text(
